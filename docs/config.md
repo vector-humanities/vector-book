@@ -16,6 +16,7 @@ Every key, with its default. Strings marked *Markdown* may use emphasis and line
 | `credits` | none | *Markdown, paragraphs.* About this edition, at the foot of the imprint page: edition translated, library and identifier, image credits, conventions |
 | `lang`, `region` | `"en"`, `"gb"` | Hyphenation and quotation marks |
 | `output` | `"book/book.pdf"` | Where the PDF is written |
+| `main-matter` | none | The heading where the main matter begins, matched from its start, e.g. `"Author's Preface"`. Pages before it are numbered i, ii, iii, in the folios and the Contents; it opens on page 1. Without it, the book is numbered 1, 2, 3 throughout |
 
 ## [design]
 

@@ -91,6 +91,7 @@
     pagebreak(to: "odd")
   }
   pagebreak(to: "odd", weak: true)
+  context if vb-main-next.get() { counter(page).update(1); vb-main.update(true); vb-main-next.update(false) }
   v(st.chapter-sink)
   let al = st.h1.align
   let banded = st.band != none
@@ -125,6 +126,7 @@
   let fonts = meta.fonts.text
   vb-geom.update((width: pg.width, inside: pg.inside, outside: pg.outside))
   vb-ground.update((ground: meta.field.ground, on: meta.field.on-ground))
+  vb-roman.update(meta.at("main-matter", default: false))
   vb-style.update(s => s + (notes-reset: meta.notes-reset, gloss-font: (fonts.at(0), "Gentium Book Plus"), marker: st.marker,
     marker-fill: st.marker-fill, marker-font: st.marker-font, figure-rule: st.figure-rule)
     + (if meta.gloss-fill != none { (gloss-fill: meta.gloss-fill) } else { (:) }))
@@ -143,7 +145,7 @@
     footer: context {
       if st.interludes != "none" and interlude-at(here().page()) != none { return }
       let ff = if st.folio.at("font", default: none) != none { (font: st.folio.font) } else { (:) }
-      if vb-folio.get() { align(center, text(st.folio.size, fill: st.folio.fill, ..ff, counter(page).display())) }
+      if vb-folio.get() { align(center, text(st.folio.size, fill: st.folio.fill, ..ff, folio-at(here()))) }
     },
     background: if st.interludes != "none" or st.band != none { context {
       let p = here().page()
@@ -222,7 +224,7 @@
     let t = st.toc
     let fill = if t.leaders { box(width: 1fr, repeat(gap: 0.25em)[.]) } else { h(1fr) }
     block(above: t.gap, below: t.gap, text(t.size, weight: t.weight, link(it.element.location(),
-      [#pre#it.body() #fill #it.page()])))
+      [#pre#it.body() #fill #folio-at(it.element.location())])))
   }
   body
 }

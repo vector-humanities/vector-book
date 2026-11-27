@@ -86,3 +86,4 @@ All paths are relative to the book folder; Typst's root is the book folder. The 
 | "Ra-thenau" on the cover and title page (Rang) | Display lines hyphenated | No hyphenation on covers, title page or headings |
 | Chapter title spread across the measure (Rang) | Headings justified with the text | Headings set unjustified |
 | Author's preface found late | It stands on an unnumbered page before the contents | Survey every page image before partitioning (Vector Translation, rule 2) |
+| Front matter in the text's page series (Kuki) | One arabic series from the cover, so a longer Preface or Translator's Note moved every cited page of the text | `book.main-matter`: front matter numbered i, ii, iii, the text from page 1 |

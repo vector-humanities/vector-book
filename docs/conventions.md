@@ -28,7 +28,7 @@ A note on the title (`# Title[^c1-ed] {…}`) is set after the title on the open
 
 With `parse-headings = true` in `book.toml`, a heading written as `Chapter 1. Categorical Contingency (第一章 定言的偶然)` is read the same way: a leading word and number become `num`, and a final parenthesis containing Chinese, Japanese or Korean characters becomes `orig`. Use this for a master file written before the attributes existed.
 
-In `classic`, level-two headings are centred small capitals, level three is italic and level four is roman; the other templates differ (see [config.md](config.md#templates)). If the files use `##` for chapters, set `shift-headings = -1`; a heading shifted above level one (a document title) is dropped.
+In `classic`, level-two headings are centred small capitals, level three is italic and level four is roman; the other templates differ (see [config.md](config.md#templates)). If the files use `##` for chapters, set `shift-headings = -1`; a heading shifted above level one (a document title) is dropped. To number the front matter i, ii, iii and start page 1 at the text, name the first heading of the text in `book.main-matter`; a translator's preface or note placed before it can then grow without changing the page numbers by which the text is cited.
 
 Running heads give the running title on versos and the chapter on rectos, and none on a chapter's opening page.
 

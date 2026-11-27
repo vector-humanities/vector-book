@@ -37,7 +37,7 @@ NEVER = "\ue000\ue001"  # a pattern that never matches, for books with no protec
 DEFAULTS = {
     "book": {"title": "Untitled", "subtitle": None, "author": None, "original-title": None,
              "running-title": None, "credit": None, "affiliation": None, "credits": None,
-             "lang": "en", "region": "gb", "output": "book/book.pdf", },
+             "lang": "en", "region": "gb", "output": "book/book.pdf", "main-matter": None, },
     "design": {"template": "classic", "cover": None, "field-palette": "mint-pink", "field-colours": None,
                "field-ink": "#0d0d0d", "vector-palette": "electric", "vector-colours": None,
                "vector-ground": None, "vector-ink": None, "page": {}, "fonts": {},
@@ -216,7 +216,23 @@ def assemble(root, cfg):
         die("no source files; set sources.body in book.toml")
     chunks = [WORKING.sub("", f.read_text(encoding="utf-8")).strip() for f in fs]
     md = "\n\n".join(markers(c, cfg) for c in chunks) + "\n\n" + glossary(root, cfg)
-    return md, fs
+    return main_matter(md, cfg), fs
+
+
+def main_matter(md, cfg):
+    """Mark the heading where arabic page numbers start; the pages before it are numbered i, ii, iii."""
+    title = cfg["book"]["main-matter"]
+    if not title:
+        return md
+    fenced = False
+    lines = md.split("\n")
+    for i, line in enumerate(lines):
+        if re.match(r"^(```|~~~)", line):
+            fenced = not fenced
+        if not fenced and re.match(r"^#+\s+" + re.escape(title), line):
+            lines[i:i] = ["```{=typst}", "#main-matter()", "```", ""]
+            return "\n".join(lines)
+    die(f"book.main-matter: no heading begins {title!r}")
 
 
 # ---- Typst values
@@ -352,6 +368,7 @@ def meta_typ(root, cfg):
         "fonts": "(" + ", ".join(f"{k}: (" + ", ".join(tystr(x) for x in v) + ",)" for k, v in cfg["_fonts"].items()) + ")",
         "nohyphen": tystr(nohyphen),
         "end-blanks": str(int(d["end-blanks"])),
+        "main-matter": "true" if b["main-matter"] else "false",
         "notes-reset": "true" if d["notes"] == "chapter" else "false",
         "gloss-fill": colour(d["gloss-colour"]) if d["gloss-colour"] else "none",
         "frontispiece": image_dict(cfg["frontispiece"], root, "frontispiece"),

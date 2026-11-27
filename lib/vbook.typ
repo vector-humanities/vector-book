@@ -6,6 +6,15 @@
 #let vb-run = state("vb-run", none)
 #let vb-folio = state("vb-folio", false)
 #let vb-in-outline = state("vb-in-outline", false)
+// front matter numbered i, ii, iii until the main matter, which starts again at 1 (book.main-matter)
+#let vb-roman = state("vb-roman", false)
+#let vb-main = state("vb-main", false)
+#let vb-main-next = state("vb-main-next", false)
+#let main-matter() = vb-main-next.update(true)
+#let folio-at(loc) = {
+  let n = counter(page).at(loc).first()
+  if vb-roman.at(loc) and not vb-main.at(loc) { numbering("i", n) } else { numbering("1", n) }
+}
 #let vb-style = state("vb-style", (
   marker-size: 7pt,
   gloss-size: 5.5pt, gloss-fill: rgb("#5a4a2a"), gloss-font: ("EB Garamond 12",),
