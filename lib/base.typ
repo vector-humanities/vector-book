@@ -318,15 +318,21 @@
 // An epigraph on a recto of its own before the Contents: verse or prose, its source, and an optional note
 #let base-epigraph(meta) = if meta.at("epigraph", default: none) != none {
   let e = meta.epigraph
+  // the note hangs on the source line, or on the text itself when there is no source
+  let mark = if e.note != none {
+    footnote(numbering: "*", { set text(7pt); set table(stroke: none, inset: (x: 4pt, y: 1.2pt)); show table: set text(7pt); e.note })
+  } else { [] }
   pagebreak(to: "odd", weak: true)
   plain-page[
     #v(48mm)
     #set par(justify: false, first-line-indent: 0em, leading: 0.9em)
     #align(center)[
-      #text(11pt, e.text)
       #if e.source != none {
+        text(11pt, e.text)
         v(7mm)
-        text(8.5pt, fill: luma(80), e.source + if e.note != none { footnote(numbering: "*", { set table(stroke: none); e.note }) })
+        text(8.5pt, fill: luma(80), e.source + mark)
+      } else {
+        text(11pt, e.text + mark)
       }
     ]
   ]

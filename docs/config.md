@@ -119,7 +119,7 @@ Optional. An epigraph on a recto of its own after the imprint page, before the C
 |---|---|
 | `text` | *Markdown.* Each line break is kept, as in verse |
 | `source` | *Markdown.* Set beneath, in smaller type |
-| `note` | *Markdown.* A note to the source, marked *, e.g. the original and a translation; line breaks kept. An original and its translation can be set side by side as a two-column table, one row to a line |
+| `note` | *Markdown.* A note to the source (or to the text, when there is no source), marked *, e.g. the original and a translation; line breaks kept. An original and its translation can be set side by side as a two-column table, one row to a line |
 
 ## [frontispiece]
 
