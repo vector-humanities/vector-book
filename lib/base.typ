@@ -315,6 +315,24 @@
   ]
 }
 
+// An epigraph on a recto of its own before the Contents: verse or prose, its source, and an optional note
+#let base-epigraph(meta) = if meta.at("epigraph", default: none) != none {
+  let e = meta.epigraph
+  pagebreak(to: "odd", weak: true)
+  plain-page[
+    #v(48mm)
+    #set par(justify: false, first-line-indent: 0em, leading: 0.9em)
+    #align(center)[
+      #text(11pt, e.text)
+      #if e.source != none {
+        v(7mm)
+        text(8.5pt, fill: luma(80), e.source + if e.note != none { footnote(numbering: "*", e.note) })
+      }
+    ]
+  ]
+  counter(footnote).update(0)
+}
+
 #let base-contents(meta) = {
   open-recto()
   vb-folio.update(true)
@@ -333,4 +351,5 @@
   credits-page: base-credits-page,
   frontispiece: base-frontispiece,
   contents: base-contents,
+  epigraph: base-epigraph,
 )

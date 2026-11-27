@@ -111,6 +111,16 @@ The imprint page, on the back of the title page. The head of the page reads, fro
 
 Identifiers come last: `isbn` and `doi` are added when the book is published, and the book is rebuilt.
 
+## [epigraph]
+
+Optional. An epigraph on a recto of its own after the imprint page, before the Contents.
+
+| Key | |
+|---|---|
+| `text` | *Markdown.* Each line break is kept, as in verse |
+| `source` | *Markdown.* Set beneath, in smaller type |
+| `note` | *Markdown.* A note to the source, marked *, e.g. the original and a translation; line breaks kept |
+
 ## [frontispiece]
 
 Optional. A page facing the title page.

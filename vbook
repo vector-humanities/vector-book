@@ -53,6 +53,7 @@ DEFAULTS = {
                 "licence": None, "third-party": None, "ai": None, "catalogue": [], "isbn": None, "doi": None,
                 "typeset": True, "other": None},
     "frontispiece": None,
+    "epigraph": None,
     "cover": {"paper": "#efe8d8", "ink": "#1f1b16", "accent": "#a8873c", "frame": None},
     "back": {"portrait": None, "quote": None, "quote-source": None, "blurb": None},
 }
@@ -342,6 +343,20 @@ def field_typ(cfg):
     return (f'(ink: rgb("{ink}"), on-ink: rgb("{on}"), ground: rgb("{vp["ground"]}"), on-ground: rgb("{von}"))')
 
 
+def lines_ty(md):
+    """Markdown whose single line breaks are kept, as in verse: each newline a hard break, blank lines paragraphs."""
+    if md is None or not str(md).strip():
+        return "none"
+    return md2ty(re.sub(r"(?<!\n)\n(?!\n)", "\\\n", str(md).strip()))
+
+
+def epigraph_typ(e):
+    if not e or not e.get("text"):
+        return "none"
+    return "(" + ", ".join([f"text: {lines_ty(e['text'])}", f"source: {md2ty(e.get('source'))}",
+                            f"note: {lines_ty(e.get('note'))}"]) + ")"
+
+
 def meta_typ(root, cfg):
     b, d, c, bk = cfg["book"], cfg["design"], cfg["cover"], cfg["back"]
     pg = cfg["_page"]
@@ -372,6 +387,7 @@ def meta_typ(root, cfg):
         "notes-reset": "true" if d["notes"] == "chapter" else "false",
         "gloss-fill": colour(d["gloss-colour"]) if d["gloss-colour"] else "none",
         "frontispiece": image_dict(cfg["frontispiece"], root, "frontispiece"),
+        "epigraph": epigraph_typ(cfg["epigraph"]),
         "cover": f"(paper: {colour(c['paper'])}, ink: {colour(c['ink'])}, accent: {colour(c['accent'])}, frame: {frame_ty})",
         "back": "(" + ", ".join([
             f"portrait: {image_dict(bk.get('portrait'), root, 'back.portrait')}",
@@ -535,6 +551,7 @@ def main_typ(cfg):
 #frontispiece(meta)
 #title-page(meta)
 #credits-page(meta)
+#epigraph(meta)
 #contents(meta)
 #include "/build/body.typ"
 #blank-pages(meta.end-blanks)

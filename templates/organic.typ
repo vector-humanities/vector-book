@@ -33,6 +33,7 @@
 #let credits-page = t.credits-page
 #let frontispiece = t.frontispiece
 #let contents = t.contents
+#let epigraph = t.epigraph
 
 // Title page: names at the head, the title stacked as large as the page allows, subtitle at the foot
 #let title-page(meta) = { pagebreak(to: "odd", weak: true); plain-page[

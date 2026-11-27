@@ -30,3 +30,4 @@
 #let credits-page = t.credits-page
 #let frontispiece = t.frontispiece
 #let contents = t.contents
+#let epigraph = t.epigraph

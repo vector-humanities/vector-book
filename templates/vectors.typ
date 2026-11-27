@@ -33,6 +33,7 @@
 #let credits-page = t.credits-page
 #let frontispiece = t.frontispiece
 #let contents = t.contents
+#let epigraph = t.epigraph
 
 // an arrow drawn in the page's accent: a vector from the origin
 #let arrow(len, stroke: 0.8pt + accent) = box(width: len, height: 3mm, {
