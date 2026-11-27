@@ -326,7 +326,7 @@
       #text(11pt, e.text)
       #if e.source != none {
         v(7mm)
-        text(8.5pt, fill: luma(80), e.source + if e.note != none { footnote(numbering: "*", e.note) })
+        text(8.5pt, fill: luma(80), e.source + if e.note != none { footnote(numbering: "*", { set table(stroke: none); e.note }) })
       }
     ]
   ]

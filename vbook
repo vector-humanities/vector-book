@@ -344,10 +344,16 @@ def field_typ(cfg):
 
 
 def lines_ty(md):
-    """Markdown whose single line breaks are kept, as in verse: each newline a hard break, blank lines paragraphs."""
+    """Markdown whose single line breaks are kept, as in verse: each newline a hard break, blank lines paragraphs; tables untouched."""
     if md is None or not str(md).strip():
         return "none"
-    return md2ty(re.sub(r"(?<!\n)\n(?!\n)", "\\\n", str(md).strip()))
+    lines = str(md).strip().split("\n")
+    out = []
+    for i, line in enumerate(lines):
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        table = line.lstrip().startswith("|") or nxt.lstrip().startswith("|")
+        out.append(line + "\\" if line.strip() and nxt.strip() and not table else line)
+    return md2ty("\n".join(out))
 
 
 def epigraph_typ(e):
