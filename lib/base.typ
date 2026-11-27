@@ -65,9 +65,26 @@
   none
 }
 
+// A section that opens on a recto: the verso left blank before it is marked, so that it carries
+// neither running head nor folio.
+#let open-recto() = {
+  [#metadata("vb-end")<vb-end>]
+  pagebreak(to: "odd", weak: true)
+  [#metadata("vb-start")<vb-start>]
+}
+#let blank-at(p) = {
+  let ends = query(<vb-end>)
+  let starts = query(<vb-start>)
+  for (e, s) in ends.zip(starts) {
+    if p > e.location().page() and p < s.location().page() { return true }
+  }
+  false
+}
+
 #let base-runhead(st, meta) = context {
   let p = here().page()
   if st.interludes != "none" and interlude-at(p) != none { return }
+  if blank-at(p) { return }
   let opens = query(heading.where(level: 1)).filter(h => h.location().page() == p)
   if opens.len() > 0 { return }
   let run = vb-run.get()
@@ -90,7 +107,7 @@
     pagebreak(to: "even", weak: true)
     pagebreak(to: "odd")
   }
-  pagebreak(to: "odd", weak: true)
+  open-recto()
   context if vb-main-next.get() { counter(page).update(1); vb-main.update(true); vb-main-next.update(false) }
   v(st.chapter-sink)
   let al = st.h1.align
@@ -144,6 +161,7 @@
     header: base-runhead(st, meta), header-ascent: 40%,
     footer: context {
       if st.interludes != "none" and interlude-at(here().page()) != none { return }
+      if blank-at(here().page()) { return }
       let ff = if st.folio.at("font", default: none) != none { (font: st.folio.font) } else { (:) }
       if vb-folio.get() { align(center, text(st.folio.size, fill: st.folio.fill, ..ff, folio-at(here()))) }
     },
@@ -298,11 +316,11 @@
 }
 
 #let base-contents(meta) = {
-  pagebreak(to: "odd")
+  open-recto()
   vb-folio.update(true)
   outline(title: [Contents], depth: 1, indent: 1em)
   context if query(figure.where(kind: image)).len() > 0 {
-    pagebreak(to: "odd")
+    open-recto()
     outline(title: [List of Figures], target: figure.where(kind: image))
   }
 }
