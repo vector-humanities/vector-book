@@ -51,7 +51,7 @@ accent = "#a8873c"
 quote = "We may say most aptly that the Analytical Engine *weaves algebraical patterns* just as the Jacquard-loom weaves flowers and leaves."
 quote-source = "Ada Lovelace, *Note A*"
 blurb = """
-In 1842 the Italian engineer Luigi Federico Menabrea published a French account of Charles Babbage's Analytical Engine. Ada Lovelace translated it into English and added seven Notes, three times the length of the memoir, which set out what the engine could do and, in Note G, the full course of a calculation of the Bernoulli numbers.
+In 1842 the Italian engineer Luigi Federico Menabrea published a French account of Charles Babbage's Analytical Engine. Ada Lovelace translated it into English and added seven Notes, which Babbage put at three times the length of the memoir. They set out what the engine could do and, in Note G, the full course of a calculation of the Bernoulli numbers.
 
 This sample edition of the text is set with Vector Book. It carries the source's page numbers in the margin, Lovelace's footnotes and the editor's, the mathematics, the tables and diagrams of the Notes, and a bibliography.
 """

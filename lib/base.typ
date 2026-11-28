@@ -148,7 +148,9 @@
     marker-fill: st.marker-fill, marker-font: st.marker-font, figure-rule: st.figure-rule)
     + (if meta.gloss-fill != none { (gloss-fill: meta.gloss-fill) } else { (:) }))
 
-  set document(title: meta.title-plain, author: meta.author-plain)
+  // the DOI goes into the PDF's metadata as well as onto the imprint page and the back cover
+  set document(title: meta.title-plain, author: meta.author-plain,
+    keywords: if meta.imprint.doi != none { ("doi:" + meta.imprint.doi, "https://doi.org/" + meta.imprint.doi) } else { () })
   set text(font: fonts, size: pg.size, lang: meta.lang, region: meta.region, hyphenate: true, number-type: "old-style", stretch: st.stretch)
   set par(justify: true, leading: st.leading, spacing: st.spacing, first-line-indent: (amount: st.indent, all: false))
   show heading: set text(font: fonts, weight: "regular")
@@ -301,6 +303,7 @@
         ..im.isbn.map(((k, v)) => [ISBN #v#if k != "" [ (#k)]]),
         ..if im.doi != none { ([DOI #link("https://doi.org/" + im.doi, "https://doi.org/" + im.doi)],) } else { () })
     })
+  #group(im.at("cite", default: none))
   #group(im.typeset, im.other)
 ]
 

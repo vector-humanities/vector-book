@@ -11,6 +11,7 @@
     vbook return [DIR]         check, then write proof/return-NN.md with located faults for the translation side
     vbook samples [DIR]        the book in every template, with matching pages side by side (build/samples.png)
     vbook fonts [DIR]          the font stacks and whether each font is installed
+    vbook deposit [DIR]        Zenodo metadata for the book (book/zenodo.json), to reserve its DOI before printing it
 
 DIR holds book.toml (see docs/config.md). Needs Python 3.11+, pandoc 3 and typst 0.13+.
 """
@@ -37,7 +38,7 @@ NEVER = "\ue000\ue001"  # a pattern that never matches, for books with no protec
 DEFAULTS = {
     "book": {"title": "Untitled", "subtitle": None, "author": None, "original-title": None,
              "running-title": None, "credit": None, "affiliation": None, "credits": None,
-             "lang": "en", "region": "gb", "output": "book/book.pdf", "main-matter": None, },
+             "lang": "en", "region": "gb", "output": "book/book.pdf", "main-matter": None, "orcid": None, },
     "design": {"template": "classic", "cover": None, "field-palette": "mint-pink", "field-colours": None,
                "field-ink": "#0d0d0d", "vector-palette": "electric", "vector-colours": None,
                "vector-ground": None, "vector-ink": None, "page": {}, "fonts": {},
@@ -51,7 +52,9 @@ DEFAULTS = {
     "imprint": {"publisher": None, "publisher-place": None, "publisher-url": None, "publisher-logo": None,
                 "series": None, "series-number": None, "series-style": "italic", "edition": None, "copyright": [], "moral-rights": None,
                 "licence": None, "third-party": None, "ai": None, "catalogue": [], "isbn": None, "doi": None,
-                "typeset": True, "other": None},
+                "cite": True, "year": None, "typeset": True, "other": None},
+    "deposit": {"creators": None, "contributors": [], "keywords": [], "description": None, "license": None,
+                "language": None, "notes": None},
     "frontispiece": None,
     "epigraph": None,
     "cover": {"paper": "#efe8d8", "ink": "#1f1b16", "accent": "#a8873c", "frame": None},
@@ -140,6 +143,11 @@ def load(root, template=None):
             cfg["imprint"][k] = cfg["book"][k]
     if cfg["design"]["notes"] not in ("chapter", "book"):
         die('design.notes should be "chapter" or "book"')
+    if cfg["imprint"]["doi"]:
+        cfg["imprint"]["doi"] = doi_bare(cfg["imprint"]["doi"])
+    for who in [{"orcid": cfg["book"]["orcid"]}] + list(cfg["deposit"]["creators"] or []) + list(cfg["deposit"]["contributors"]):
+        if who.get("orcid") and not orcid_ok(who["orcid"]):
+            die(f"ORCID {who['orcid']} fails its checksum; Zenodo drops a record that carries it")
     cfg["_fonts"] = {k: cfg["design"]["fonts"].get(k, td[k]) for k in ("text", "mono")}
     return cfg
 
@@ -245,6 +253,43 @@ def md2ty(md):
     return "[" + out + "]"
 
 
+def doi_bare(doi):
+    """A DOI as written in book.toml (bare, doi:, or as a doi.org link) reduced to 10.xxxx/suffix."""
+    d = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", str(doi).strip(), flags=re.I)
+    if not re.match(r"^10\.\d{4,9}/\S+$", d):
+        die(f"imprint.doi = {doi!r} is not a DOI such as 10.5281/zenodo.1234567")
+    return d
+
+
+def orcid_ok(orcid):
+    """ISO 7064 mod 11-2 check of an ORCID iD, given bare or as an orcid.org link."""
+    digits = re.sub(r"^https?://orcid\.org/", "", str(orcid)).replace("-", "")
+    if not re.match(r"^\d{15}[\dX]$", digits):
+        return False
+    total = 0
+    for c in digits[:-1]:
+        total = (total + int(c)) * 2
+    check = (12 - total % 11) % 11
+    return digits[-1] == ("X" if check == 10 else str(check))
+
+
+def cite_line(cfg):
+    """The imprint page's citation: author, title, credit, place and publisher, year, DOI link."""
+    b, im = cfg["book"], cfg["imprint"]
+    if im["cite"] is False or not im["doi"]:
+        return None
+    if isinstance(im["cite"], str):
+        return im["cite"]
+    year = im["year"] or (re.search(r"\b(1[5-9]|20)\d\d\b", im["edition"] or "") or [None])[0]
+    title = f"*{plain(b['title'])}*" + (f": *{plain(b['subtitle'])}*" if b["subtitle"] else "")
+    pub = ", ".join(x for x in (": ".join(x for x in (im["publisher-place"], im["publisher"]) if x), year) if x)
+    parts = [plain(b["author"]) if b["author"] else None, title, plain(b["credit"]) if b["credit"] else None, pub]
+    link = f"https://doi.org/{im['doi']}"
+    # the link is kept whole on its line (a box), so the line breaks before it and never inside it
+    return "Cite as: " + ". ".join(x.rstrip(".") for x in parts if x) + f'. `#box(link("{link}"))`{{=typst}}'
+
+
+
 def plain(md):
     return re.sub(r"[*_`]", "", md or "")
 
@@ -326,6 +371,7 @@ def imprint_typ(root, cfg):
         "catalogue": lines(im["catalogue"]),
         "isbn": "(" + "".join(f"({tystr(k)}, {tystr(v)}), " for k, v in isbns) + ")",
         "doi": tystr(im["doi"]) if im["doi"] else "none",
+        "cite": md2ty(cite_line(cfg)),
         "typeset": md2ty(typeset) if typeset else "none", "other": md2ty(im["other"]),
     }
     return "(" + ", ".join(f"{k}: {v}" for k, v in fields.items()) + ")"
@@ -929,6 +975,58 @@ def cmd_new(dest):
     print(f"started {dest}; edit book.toml, then: vbook build {dest}")
 
 
+LANG3 = {"en": "eng", "ja": "jpn", "de": "deu", "fr": "fra", "it": "ita", "es": "spa", "zh": "zho", "ko": "kor",
+         "la": "lat", "el": "ell", "ru": "rus", "pt": "por", "nl": "nld"}
+LICENCES = [("creativecommons.org/licenses/by/4.0", "cc-by-4.0"), ("creativecommons.org/licenses/by-sa/4.0", "cc-by-sa-4.0"),
+            ("creativecommons.org/licenses/by-nc/4.0", "cc-by-nc-4.0"), ("creativecommons.org/publicdomain/zero", "cc0-1.0"),
+            ("CC BY 4.0", "cc-by-4.0"), ("CC BY-SA 4.0", "cc-by-sa-4.0"), ("CC BY-NC 4.0", "cc-by-nc-4.0"), ("CC0", "cc0-1.0")]
+
+
+def cmd_deposit(root):
+    """Zenodo deposit metadata for the book, written to book/zenodo.json: a record that reserves the DOI
+    before it is printed, then takes the PDF. Uploading and publishing are left to the person who owns the account."""
+    cfg = load(root)
+    b, im, dp = cfg["book"], cfg["imprint"], cfg["deposit"]
+    creators = dp["creators"] or ([{"name": plain(b["author"])} | ({"orcid": b["orcid"]} if b["orcid"] else {})] if b["author"] else [])
+    if not creators:
+        die("no creators: set [book] author, or [deposit] creators = [{ name = \"Family, Given\" }]")
+    lic = dp["license"] or next((v for k, v in LICENCES if k in (im["licence"] or "")), None)
+    if not lic:
+        die("no licence Zenodo knows: set [deposit] license (e.g. \"cc-by-4.0\"), or [imprint] licence with a Creative Commons link")
+    desc = dp["description"] or b.get("blurb") or cfg["back"]["blurb"] or b["credits"] or plain(b["title"])
+    html = run(["pandoc", "-f", "markdown", "-t", "html", "--wrap=none"], input=desc).stdout.strip()
+    isbn = im["isbn"]
+    if isinstance(isbn, dict):
+        isbn = next((v for k, v in isbn.items() if k.lower() in ("paperback", "print", "hardback", "hardcover")), next(iter(isbn.values()), None))
+    md = {"upload_type": "publication", "publication_type": "book",
+          "title": plain(b["title"]) + (f": {plain(b['subtitle'])}" if b["subtitle"] else ""),
+          "creators": creators, "description": html, "access_right": "open", "license": lic,
+          "language": dp["language"] or LANG3.get(b["lang"], b["lang"])}
+    if dp["contributors"]:
+        md["contributors"] = dp["contributors"]
+    if dp["keywords"]:
+        md["keywords"] = dp["keywords"]
+    notes = dp["notes"] or (plain(b["credit"]) if b["credit"] else None)
+    if notes:
+        md["notes"] = notes
+    for key, val in (("imprint_publisher", im["publisher"]), ("imprint_place", im["publisher-place"]), ("imprint_isbn", isbn)):
+        if val:
+            md[key] = plain(val)
+    if im["doi"]:
+        md["doi"] = im["doi"]
+    else:
+        md["prereserve_doi"] = True
+    out = root / Path(b["output"]).parent / "zenodo.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"metadata": md}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(out.relative_to(root))
+    if im["doi"]:
+        print(f"DOI {im['doi']} is in book.toml; upload {b['output']} to the reserved record, check it, then publish it on zenodo.org")
+    else:
+        print("next: create the record from this file (docs/config.md, [deposit]); put the reserved DOI in [imprint] doi; "
+              "rebuild; upload the PDF; publish")
+
+
 def slug(text, n=40):
     t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     t = re.sub(r"\{[^}]*\}|\[\^[^\]]*\]|[^A-Za-z0-9]+", "-", t).strip("-").lower()
@@ -999,7 +1097,7 @@ def cmd_import(dest, files):
 
 def main():
     ap = argparse.ArgumentParser(prog="vbook", description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["new", "import", "build", "check", "sweep", "proof", "samples", "return", "fonts"])
+    ap.add_argument("command", choices=["new", "import", "build", "check", "sweep", "proof", "samples", "return", "fonts", "deposit"])
     ap.add_argument("dir", nargs="?", default=".")
     ap.add_argument("files", nargs="*", help="for import: the document(s) to import")
     ap.add_argument("--pages", help="for proof: pages to include, as typst --pages takes them (e.g. 1-12,40)")
@@ -1024,6 +1122,8 @@ def main():
         cmd_samples(root)
     elif a.command == "fonts":
         cmd_fonts(root)
+    elif a.command == "deposit":
+        cmd_deposit(root)
 
 
 if __name__ == "__main__":

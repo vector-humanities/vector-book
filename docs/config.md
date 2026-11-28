@@ -16,6 +16,7 @@ Every key, with its default. Strings marked *Markdown* may use emphasis and line
 | `credits` | none | *Markdown, paragraphs.* About this edition, at the foot of the imprint page: edition translated, library and identifier, image credits, conventions |
 | `lang`, `region` | `"en"`, `"gb"` | Hyphenation and quotation marks |
 | `output` | `"book/book.pdf"` | Where the PDF is written |
+| `orcid` | none | The author's ORCID iD, for the deposit record; checked against its checksum |
 | `main-matter` | none | The heading where the main matter begins, matched from its start, e.g. `"Author's Preface"`. Pages before it are numbered i, ii, iii, in the folios and the Contents; it opens on page 1. Without it, the book is numbered 1, 2, 3 throughout |
 
 ## [design]
@@ -105,11 +106,13 @@ The imprint page, on the back of the title page. The head of the page reads, fro
 | `ai` | *Markdown.* AI disclosure. For a vector translation in the Vector Humanities series: `"This book was vector translated."` (the Translator's Note describes the method) |
 | `catalogue` | List of *Markdown* lines: British Library and Library of Congress cataloguing statements, as the libraries supply them |
 | `isbn` | One ISBN as a string, or one per format: `{ pdf = "…", paperback = "…" }`. On the back cover below the panel: the print ISBN if there is one, otherwise the first |
-| `doi` | Printed as a link, e.g. `"10.5281/zenodo.1234567"` |
+| `doi` | The book's DOI, bare (`"10.5281/zenodo.1234567"`), with `doi:` or as a `https://doi.org/` link. Printed as a link on the imprint page, under the ISBN on the back cover, and in the PDF's keywords |
+| `cite` | A citation line on the imprint page when the book has a DOI: author, title, credit, place and publisher, year, DOI. A string replaces it; `false` leaves it out |
+| `year` | The year in the citation line; without it, the first year in `edition` |
 | `typeset` | Default: a line Vector Book writes from the fonts this book's characters reach ("Typeset in EB Garamond 12, Gentium Book Plus and Hiragino Mincho ProN with Vector Book."). A string replaces it; `false` leaves it out |
 | `other` | *Markdown.* Cover design, printer, anything else |
 
-Identifiers come last: `isbn` and `doi` are added when the book is published, and the book is rebuilt.
+Identifiers come last: `isbn` and `doi` are added when the book is published, and the book is rebuilt. A DOI can be reserved before the book is printed (see [deposit] below), so that the printed book carries it.
 
 ## [epigraph]
 
@@ -120,6 +123,27 @@ Optional. An epigraph on a recto of its own after the imprint page, before the C
 | `text` | *Markdown.* Each line break is kept, as in verse |
 | `source` | *Markdown.* Set beneath, in smaller type |
 | `note` | *Markdown.* A note to the source (or to the text, when there is no source), marked *, e.g. the original and a translation; line breaks kept. An original and its translation can be set side by side as a two-column table, one row to a line |
+
+## [deposit]
+
+`vbook deposit` writes `book/zenodo.json`, the metadata of a Zenodo record for the book: a publication of type book, with title and subtitle, creators, the blurb as description, licence, language, publisher, place and print ISBN, and the credit line as notes. Without a DOI in `[imprint]` it asks Zenodo to reserve one. Every key is optional.
+
+| Key | Default | |
+|---|---|---|
+| `creators` | `[book] author`, with `orcid` | List of `{ name = "Family, Given", affiliation = "…", orcid = "…" }` |
+| `contributors` | none | The same, with `type` from Zenodo's list (`"Editor"`, `"Other"`, …), e.g. a translator |
+| `description` | `[back] blurb` | *Markdown* |
+| `license` | from `[imprint] licence` | A Zenodo licence id, e.g. `"cc-by-4.0"`; read from a Creative Commons link or name in the licence line |
+| `language` | from `[book] lang` | Three letters, e.g. `"eng"`, `"jpn"` |
+| `keywords`, `notes` | none, `[book] credit` | |
+
+The DOI is reserved first, printed, and published last:
+
+1. `vbook deposit mybook` writes `book/zenodo.json`.
+2. Create the record from it, with a Zenodo token in `ZENODO_TOKEN`: `curl -H "Authorization: Bearer $ZENODO_TOKEN" -H "Content-Type: application/json" -X POST https://zenodo.org/api/deposit/depositions --data @book/zenodo.json`. The reply holds the reserved DOI (`metadata.prereserve_doi.doi`) and the record's file address (`links.bucket`). The same can be done by hand at zenodo.org (New upload, Reserve DOI), and `sandbox.zenodo.org` takes a trial run.
+3. Put the DOI in `[imprint] doi`, rebuild, and run `vbook check --report`.
+4. Upload the PDF to the record: `curl -H "Authorization: Bearer $ZENODO_TOKEN" --upload-file book/book.pdf "$BUCKET/book.pdf"`.
+5. Check the record on zenodo.org and publish it. A published DOI cannot be withdrawn; a corrected book is published as a new version of the same record.
 
 ## [frontispiece]
 

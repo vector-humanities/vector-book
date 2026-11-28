@@ -102,7 +102,7 @@ A book is ready for the translator's sign-off when:
 2. the latest `vt_bookcheck.py` run has no open findings;
 3. every `return-NN.md` and every `check-NN.md` in `proof/` is CLOSED.
 
-The translator then signs off the book in `STATUS.md`, with the date, the Vector Book and source commits from `BUILD.md`, and the PDF. A book enters the Vector Humanities imprint only at finalisation: until then `book.toml` has no `[imprint]` table, and the imprint page carries only the credits and the typesetting line. At finalisation the series side writes the table. Identifiers come last: when a book is published, its ISBN and DOI go into `[imprint] isbn` and `doi`, and the book is rebuilt and checked once more before release. Legal deposit is an option at the end, decided per book.
+The translator then signs off the book in `STATUS.md`, with the date, the Vector Book and source commits from `BUILD.md`, and the PDF. A book enters the Vector Humanities imprint only at finalisation: until then `book.toml` has no `[imprint]` table, and the imprint page carries only the credits and the typesetting line. At finalisation the series side writes the table. Identifiers come last: when a book is published, its ISBN and DOI go into `[imprint] isbn` and `doi` (a DOI reserved through `vbook deposit` before the record is published; see config.md, [deposit]), and the book is rebuilt and checked once more before release. Legal deposit is an option at the end, decided per book.
 
 ## Running the tool
 

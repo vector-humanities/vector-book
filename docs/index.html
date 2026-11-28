@@ -430,6 +430,7 @@ glyphs   no missing glyphs</pre>
     </div></div>
     <div class="how"><div><div class="n">9</div><h3>Publish</h3></div><div class="body">
       <p>Add the ISBN and DOI to <code>[imprint]</code> when they are assigned, rebuild, and run <code>check --report</code> for the final <code>BUILD.md</code>. The PDF in <code>book/</code> is the book.</p>
+      <p>A DOI can be printed in the book before it is published. <code>vbook deposit mybook</code> writes <code>book/zenodo.json</code>, a Zenodo record for the book that reserves a DOI; with the DOI in <code>[imprint] doi</code> the book prints it on the imprint page with a citation line, under the ISBN on the back cover, and in the PDF's metadata. The PDF is then uploaded to the record and the record published (<a href="https://github.com/vector-humanities/vector-book/blob/main/docs/config.md#deposit">the steps</a>).</p>
       <p>The <a href="https://github.com/vector-humanities/vector-book/tree/main/examples/specimen">specimen</a> uses every convention and builds to <a href="https://github.com/vector-humanities/vector-book/blob/main/examples/specimen/book/specimen.pdf">specimen.pdf</a>; its files show how each is written.</p>
     </div></div>
     </div>

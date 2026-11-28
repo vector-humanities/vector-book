@@ -171,13 +171,19 @@
   body
 })
 
-// The ISBN for the back cover: the print one if the book has several, set below the panel
+// The ISBN and DOI for the back cover: the print ISBN if the book has several, set below the panel
 #let back-isbn(meta, dy: 12mm) = {
   let isbns = meta.imprint.isbn
-  if isbns.len() == 0 { return }
-  let pick = isbns.find(((k, v)) => lower(k) in ("paperback", "print", "hardback", "hardcover"))
-  let (k, v) = if pick != none { pick } else { isbns.at(0) }
-  place(bottom + center, dy: dy, text(7.5pt, tracking: 0.06em, [ISBN #v]))
+  let doi = meta.imprint.doi
+  if isbns.len() == 0 and doi == none { return }
+  let lines = ()
+  if isbns.len() > 0 {
+    let pick = isbns.find(((k, v)) => lower(k) in ("paperback", "print", "hardback", "hardcover"))
+    let (k, v) = if pick != none { pick } else { isbns.at(0) }
+    lines.push([ISBN #v])
+  }
+  if doi != none { lines.push([DOI #doi]) }
+  place(bottom + center, dy: dy, text(7.5pt, tracking: 0.06em, stack(spacing: 0.5em, ..lines)))
 }
 
 // A page of generated preliminaries: no running head, no folio
