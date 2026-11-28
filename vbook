@@ -5,7 +5,8 @@
     vbook new DIR              start a book from the starter project
     vbook import DIR FILE...   make section files from a Word, OpenDocument, Markdown, HTML, EPUB or LaTeX document
     vbook build [DIR]          assemble, convert and compile the book
-    vbook check [DIR]          page, note and figure counts; missing glyphs (--report writes BUILD.md beside the PDF)
+    vbook check [DIR]          page, note and figure counts; missing glyphs (--report writes BUILD.md beside the PDF;
+                               --no-doi, for build and check, leaves the DOI out)
     vbook sweep [DIR]          glyph sweep: every non-ASCII character, checked for font fallback
     vbook proof [DIR]          contact sheet of the built book (build/proof.png)
     vbook return [DIR]         check, then write proof/return-NN.md with located faults for the translation side
@@ -52,7 +53,7 @@ DEFAULTS = {
     "imprint": {"publisher": None, "publisher-place": None, "publisher-url": None, "publisher-logo": None,
                 "series": None, "series-number": None, "series-style": "italic", "edition": None, "copyright": [], "moral-rights": None,
                 "licence": None, "third-party": None, "ai": None, "catalogue": [], "isbn": None, "doi": None,
-                "cite": True, "year": None, "typeset": True, "other": None},
+                "cite": True, "year": None, "print-doi": True, "typeset": True, "other": None},
     "deposit": {"creators": None, "contributors": [], "keywords": [], "description": None, "license": None,
                 "language": None, "notes": None},
     "frontispiece": None,
@@ -104,6 +105,9 @@ def merge(base, over):
     return out
 
 
+NO_DOI = False
+
+
 def load(root, template=None):
     p = root / "book.toml"
     if not p.exists():
@@ -145,6 +149,11 @@ def load(root, template=None):
         die('design.notes should be "chapter" or "book"')
     if cfg["imprint"]["doi"]:
         cfg["imprint"]["doi"] = doi_bare(cfg["imprint"]["doi"])
+    # a book can keep its DOI in book.toml and be printed without it (print-doi = false, or --no-doi);
+    # the deposit record still carries it
+    cfg["imprint"]["_doi"] = cfg["imprint"]["doi"]
+    if NO_DOI or cfg["imprint"]["print-doi"] is False:
+        cfg["imprint"]["doi"] = None
     for who in [{"orcid": cfg["book"]["orcid"]}] + list(cfg["deposit"]["creators"] or []) + list(cfg["deposit"]["contributors"]):
         if who.get("orcid") and not orcid_ok(who["orcid"]):
             die(f"ORCID {who['orcid']} fails its checksum; Zenodo drops a record that carries it")
@@ -729,7 +738,9 @@ def cmd_check(root, report=False):
             f"- Output: `{out.relative_to(root)}`\n"
             f"- Vector Book: {tool_version()}; template `{cfg['design']['template']}`, cover `{cfg['design']['cover']}`\n"
             f"- Sources: {len(fs)} files, {source_version(root)}\n"
-            f"- Result: {'FAILED' if failed else 'passed'}\n\n"
+            + (f"- DOI: {cfg['imprint']['_doi']}, " + ("printed" if cfg["imprint"]["doi"] else "not printed (print-doi = false or --no-doi)") + "\n"
+               if cfg["imprint"]["_doi"] else "")
+            + f"- Result: {'FAILED' if failed else 'passed'}\n\n"
             "```\n" + "\n".join(lines) + "\n```\n\n"
             "Files, in order:\n\n" + "".join(f"- `{f.relative_to(root)}`\n" for f in fs), encoding="utf-8")
         print(f"report   {rp.relative_to(root)}")
@@ -1012,16 +1023,16 @@ def cmd_deposit(root):
     for key, val in (("imprint_publisher", im["publisher"]), ("imprint_place", im["publisher-place"]), ("imprint_isbn", isbn)):
         if val:
             md[key] = plain(val)
-    if im["doi"]:
-        md["doi"] = im["doi"]
+    if im["_doi"]:
+        md["doi"] = im["_doi"]
     else:
         md["prereserve_doi"] = True
     out = root / Path(b["output"]).parent / "zenodo.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"metadata": md}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(out.relative_to(root))
-    if im["doi"]:
-        print(f"DOI {im['doi']} is in book.toml; upload {b['output']} to the reserved record, check it, then publish it on zenodo.org")
+    if im["_doi"]:
+        print(f"DOI {im['_doi']} is in book.toml; upload {b['output']} to the reserved record, check it, then publish it on zenodo.org")
     else:
         print("next: create the record from this file (docs/config.md, [deposit]); put the reserved DOI in [imprint] doi; "
               "rebuild; upload the PDF; publish")
@@ -1102,7 +1113,10 @@ def main():
     ap.add_argument("files", nargs="*", help="for import: the document(s) to import")
     ap.add_argument("--pages", help="for proof: pages to include, as typst --pages takes them (e.g. 1-12,40)")
     ap.add_argument("--report", action="store_true", help="for check: also write BUILD.md beside the PDF")
+    ap.add_argument("--no-doi", action="store_true", help="for build and check: leave the book's DOI out of the PDF")
     a = ap.parse_args()
+    global NO_DOI
+    NO_DOI = a.no_doi
     root = Path(a.dir).resolve()
     if a.command == "new":
         cmd_new(root)

@@ -202,7 +202,7 @@ sets the book's own pages (title page, chapter opening, a text page, a figure, t
 
 Add the ISBN and DOI to `[imprint]` when they are assigned, rebuild, and run `check --report` for the final `BUILD.md`. The PDF in `book/` is the book.
 
-A DOI can be printed in the book before it is published. `vbook deposit mybook` writes `book/zenodo.json`, a Zenodo record for the book that reserves a DOI; with the DOI in `[imprint] doi` the book prints it on the imprint page with a citation line, under the ISBN on the back cover, and in the PDF's metadata. The PDF is then uploaded to the record and the record published. The steps are in [`docs/config.md`](docs/config.md#deposit).
+A DOI can be printed in the book before it is published. `vbook deposit mybook` writes `book/zenodo.json`, a Zenodo record for the book that reserves a DOI; with the DOI in `[imprint] doi` the book prints it on the imprint page with a citation line, under the ISBN on the back cover, and in the PDF's metadata. The PDF is then uploaded to the record and the record published. The steps are in [`docs/config.md`](docs/config.md#deposit). A book can also be published without its DOI: `print-doi = false` in `[imprint]`, or `--no-doi` for one build, leaves it out of the PDF and keeps it in `book.toml`.
 
 The specimen in [`examples/specimen/`](examples/specimen/) uses every convention and builds to [`examples/specimen/book/specimen.pdf`](examples/specimen/book/specimen.pdf); its files show how each is written. The gallery images are made by [`docs/src/gallery.py`](docs/src/gallery.py) from the specimen built in every template.
 

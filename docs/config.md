@@ -109,6 +109,7 @@ The imprint page, on the back of the title page. The head of the page reads, fro
 | `doi` | The book's DOI, bare (`"10.5281/zenodo.1234567"`), with `doi:` or as a `https://doi.org/` link. Printed as a link on the imprint page, under the ISBN on the back cover, and in the PDF's keywords |
 | `cite` | A citation line on the imprint page when the book has a DOI: author, title, credit, place and publisher, year, DOI. A string replaces it; `false` leaves it out |
 | `year` | The year in the citation line; without it, the first year in `edition` |
+| `print-doi` | `true`. `false` keeps the DOI in `book.toml` (and in the deposit record) but leaves it out of the PDF: imprint page, citation line, back cover and metadata. `vbook build --no-doi` and `vbook check --no-doi` do the same for one build. `BUILD.md` records whether the DOI was printed |
 | `typeset` | Default: a line Vector Book writes from the fonts this book's characters reach ("Typeset in EB Garamond 12, Gentium Book Plus and Hiragino Mincho ProN with Vector Book."). A string replaces it; `false` leaves it out |
 | `other` | *Markdown.* Cover design, printer, anything else |
 
