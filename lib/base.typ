@@ -303,7 +303,8 @@
         ..im.isbn.map(((k, v)) => [ISBN #v#if k != "" [ (#k)]]),
         ..if im.doi != none { ([DOI #link("https://doi.org/" + im.doi, "https://doi.org/" + im.doi)],) } else { () })
     })
-  #group(im.at("cite", default: none))
+  // names in the citation (author, publisher) are not broken at a line end
+  #group(if im.at("cite", default: none) != none { text(hyphenate: false, im.cite) })
   #group(im.typeset, im.other)
 ]
 
